@@ -300,12 +300,16 @@ async def process_tf_report(
     tf_response: dict[str, Any], total_votes: TotalVotes, report: Report
 ) -> tuple[TotalVotes, Report]:
     try:
-        if tf_response["query_status"] == "no_result":
+        status = tf_response["query_status"]
+        if status == "ok":
+            report["ThreatFox"] = {"category": "malicious"}
+            total_votes["malicious"] = total_votes.get("malicious", 0) + 1
+        elif status == "no_result":
             report["ThreatFox"] = {"category": "harmless"}
             total_votes["harmless"] = total_votes.get("harmless", 0) + 1
         else:
-            report["ThreatFox"] = {"category": "malicious"}
-            total_votes["malicious"] = total_votes.get("malicious", 0) + 1
+            # An API error (e.g. "unknown_auth_key") says nothing about the IP: record no verdict.
+            info_print(f"ThreatFox returned no verdict: {status}")
     except Exception as e:
         info_print(f"\nAn error occurred while processing ThreatFox report: {e}\n{tf_response}")
     return total_votes, report

@@ -92,6 +92,19 @@ def _write_engine_summary_csv(f: IO[str], report_results: dict[str, Any]) -> Non
         )
 
 
+def _drop_threatfox_errors(row: dict[str, str], total_votes: dict[str, int], report: dict[str, Any]) -> None:
+    """Remove ThreatFox detections that were really API errors.
+
+    Reports collected before the process_tf_report fix store every status except "no_result" as
+    malicious, including errors such as "unknown_auth_key". Only "ok" is a real match.
+    """
+    if report.get("ThreatFox", {}).get("category") == "malicious" and "'query_status': 'ok'" not in (
+        row.get("tf_response") or ""
+    ):
+        del report["ThreatFox"]
+        total_votes["malicious"] -= 1
+
+
 async def worker(_: int, queue: asyncio.Queue[str | None]) -> tuple[TotalResults, ReportResults, int]:
     results_total: TotalResults = defaultdict(list)
     results_report: ReportResults = defaultdict(list)
@@ -113,6 +126,7 @@ async def worker(_: int, queue: asyncio.Queue[str | None]) -> tuple[TotalResults
                 except (KeyError, ValueError, SyntaxError) as e:
                     print(f"Skipping malformed row in {file_path}: {e}")
                     continue
+                _drop_threatfox_errors(row, total_votes, report)
                 if sum(total_votes.values()) < INVALID_VOTES_SUM:
                     not_complete += 1
                 results_total[identifier].append(
