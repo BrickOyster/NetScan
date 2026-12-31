@@ -2,6 +2,8 @@
 
 Παρακολούθηση της διάρκειας ζωής κακόβουλων δεικτών σε ροές πληροφοριών για δημόσιες απειλές
 
+**[Read the thesis (PDF)](docs/thesis.pdf)** · [LaTeX source](https://raw.githubusercontent.com/wiki/BrickOyster/NetScan/latex/thesis.tex)
+
 **[Full documentation is available in the Wiki](https://github.com/BrickOyster/NetScan/wiki)**
 
 ## Quick Start
